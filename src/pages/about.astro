@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { EDUCATION, CERTS, SKILLS, LINKS } from '../data/site.js';
+import SdOrbit from '../components/SdOrbit.astro';
+import { EDUCATION, SKILLS, LINKS } from '../data/site.js';
 ---
 <Base title="About | Rayed Rahman" active="about">
 
@@ -41,18 +42,7 @@ import { EDUCATION, CERTS, SKILLS, LINKS } from '../data/site.js';
     </ul>
   </section>
 
-  <section class="row">
-    <div class="label"><h2 data-tglitch>Certifications</h2></div>
-    <ul class="body list">
-      {CERTS.map((c) => (
-        <li class="item">
-          <span class="name">{c.name}</span>
-          <span class="lead"></span>
-          <span class="tags">{c.tags.map((t) => <span class="tag">{t}</span>)}</span>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <SdOrbit />
 
   <section class="row">
     <div class="label"><h2 data-tglitch>Things I Do</h2></div>
@@ -66,4 +56,6 @@ import { EDUCATION, CERTS, SKILLS, LINKS } from '../data/site.js';
     </dl>
   </section>
 
+
 </Base>
+

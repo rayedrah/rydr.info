@@ -171,12 +171,21 @@ export const EDUCATION = [
   { name: 'Chittagong Grammar School, N.C.', meta: '2010 – 2023', tags: ['GPA 5', 'A+ in 13 subjects'] },
 ];
 
+// Certifications. The about page lists them and shows each one with an `sd` id
+// as an SD card under the list (public/certs/<sd>-card.webp, rendered by
+// scripts/art/sd_cards.py). `desc` is the short write-up shown under the cards
+// (placeholders: write your own), `blog` links to notes, `url` to verification.
 export const CERTS = [
-  { name: 'CompTIA Security+', tags: ['in progress'] },
-  { name: 'Google Cybersecurity Certificate', tags: ['in progress'] },
-  { name: 'Web Application Security Training, CEH curriculum', tags: ['Eshikhon'] },
-  { name: 'World Wide Web, Pre Security Learning Path', tags: ['TryHackMe'] },
-  { name: "Purdue Polytechnic Dean's List", tags: ['Fall 2025'] },
+  { name: 'CompTIA Security+', tags: ['in progress'], sd: 'security-plus', issuer: 'CompTIA', status: 'in progress',
+    desc: 'In progress.' },
+  { name: 'Google Cybersecurity Certificate', tags: ['Coursera'], sd: 'google-cyber',
+    issuer: 'Google / Coursera', date: 'Nov 2026', status: 'earned',
+    desc: "Google's professional certificate on Coursera: security foundations, risk management, networks, Linux and SQL, threats and vulnerabilities, detection and response, and Python automation.",
+    blog: '/blog/folders/google-cybersecurity-course-notes/',
+    url: 'https://www.credly.com/badges/bc7bf861-17a2-4dd8-bfc9-b0219fac0587' },
+  { name: 'Web Application Security Training, CEH curriculum', tags: ['Eshikhon'], sd: 'eshikhon-webapp',
+    issuer: 'Eshikhon', status: 'completed',
+    desc: 'Web application security training built on the CEH curriculum: reconnaissance, common web vulnerabilities and how to test for them.' },
 ];
 
 export const SKILLS = {

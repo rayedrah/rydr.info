@@ -135,6 +135,112 @@ export function clickSound() {
   grit(t + 0.03, 0.025, 0.06, 6500);
 }
 
+// ---------- desk objects (about page): plastic cases picked up and put down ----------
+// straight to the output, no crusher: these are objects, not interface
+function burst(t, dur, peak, type, freq, q = 1) {
+  const s = ctx.createBufferSource();
+  s.buffer = noise;
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  s.connect(f).connect(env(t, dur, peak)).connect(out);
+  s.start(t, Math.random() * 0.1, dur + 0.02);
+}
+
+export function casePick() {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  burst(t, 0.006, 0.16, 'bandpass', 2600, 2);
+  burst(t + 0.022, 0.004, 0.07, 'bandpass', 3400, 2);
+}
+
+// force 0..1; rattle = something loose inside (a MiniDisc)
+export function caseDrop(force = 0.5, rattle = false) {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  burst(t, 0.045, 0.22 + 0.25 * force, 'lowpass', 520, 0.7);      // the case landing on the mat
+  burst(t + 0.002, 0.009, 0.12 + 0.12 * force, 'bandpass', 1900, 1.5);   // its edge clacking
+  if (rattle) {
+    burst(t + 0.05, 0.005, 0.05, 'bandpass', 4200, 3);
+    burst(t + 0.085, 0.004, 0.035, 'bandpass', 3800, 3);
+  }
+}
+
+// ---------- SD card in and out (about page) ----------
+// cardInsert: the card slides along the slot (a short rising plastic hiss), then
+// seats with a two-part click: a bright snap and a low "thock" of the body,
+// then the tiny tick of the latch catching. cardEject: the latch, then the slide out.
+function hiss(t, dur, f0, f1, peak) {
+  const s = ctx.createBufferSource();
+  s.buffer = noise;
+  const f = ctx.createBiquadFilter();
+  f.type = 'bandpass';
+  f.Q.value = 2.5;
+  f.frequency.setValueAtTime(f0, t);
+  f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.3);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(out);
+  s.start(t, Math.random() * 0.1, dur + 0.02);
+}
+function snap(t, peak, freq) {
+  const s = ctx.createBufferSource();
+  s.buffer = noise;
+  const f = ctx.createBiquadFilter();
+  f.type = 'highpass';
+  f.frequency.value = freq;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(peak, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.006);
+  s.connect(f).connect(g).connect(out);
+  s.start(t, Math.random() * 0.1, 0.02);
+}
+function thock(t, peak, f0, f1) {
+  const o = ctx.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f1, t + 0.05);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + 0.09);
+}
+
+// the two halves, so the seat can land exactly on the frame the card lands
+export function cardSlide() {
+  if (!ready()) return;
+  hiss(ctx.currentTime, 0.07, 900, 2600, 0.05);
+}
+export function cardSeat() {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  snap(t, 0.42, 3000);                     // the snap
+  thock(t, 0.32, 210, 95);                 // and the body
+  snap(t + 0.026, 0.13, 5200);             // the latch catches
+}
+export function cardInsert() {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  hiss(t, 0.07, 900, 2600, 0.05);          // sliding in
+  snap(t + 0.072, 0.42, 3000);             // seats: the snap
+  thock(t + 0.072, 0.32, 210, 95);         // and the body
+  snap(t + 0.098, 0.13, 5200);             // the latch catches
+}
+
+export function cardEject() {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  snap(t, 0.16, 5200);                      // latch lets go
+  thock(t + 0.004, 0.14, 160, 120);
+  hiss(t + 0.02, 0.09, 2400, 1000, 0.045);  // sliding out
+}
+
 const CLICKABLE = 'a[href], button, summary, [role="button"], input[type="submit"]';
 
 // sfx:on / sfx:off buttons in the header. Turning sound on plays one click so

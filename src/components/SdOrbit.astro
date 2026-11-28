@@ -1,0 +1,492 @@
+---
+// Certifications, as one section: the list, and under it every cert with an
+// `sd` id as a bare SD card at real size (24 x 32 mm).
+//
+//  - one card sits in focus at the front; the rest wait behind it, small, dark
+//    and out of focus; it only turns when you turn it
+//  - click a cert in the list and its card comes round to the front (the row
+//    lights up while its card is in front)
+//  - drag sideways, scroll sideways or use the arrow keys to turn the cards; they
+//    always settle with one at the front
+//  - click the front card (Enter) to take it out large and turn it over
+//
+// Art: public/certs/<sd>-card.webp + card-back.webp, from scripts/art/sd_cards.py.
+import { CERTS } from '../data/site.js';
+
+const cards = CERTS.filter((c) => c.sd).map((c, i) => ({
+  i,
+  desc: c.desc ?? '',
+  blog: c.blog ?? '',
+  id: c.sd,
+  name: c.name,
+  issuer: c.issuer,
+  status: c.status,
+  date: c.date ?? '',
+  url: c.url ?? '',
+}));
+---
+<section class="row certs" aria-label="Certifications">
+  <div class="label">
+    <h2 data-tglitch>Certifications</h2>
+
+    <div class="orb" data-orb tabindex="0" aria-label="The cards: arrow keys turn them, Enter takes out the front one">
+      {cards.map((c) => (
+        <button class="oc" type="button" data-i={c.i} tabindex="-1" aria-label={c.name}>
+          <img src={`/certs/${c.id}-sm.webp`} alt="" draggable="false" width="184" height="245" fetchpriority="low" decoding="async" />
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="body">
+    <ul class="list">
+      {CERTS.map((c) => {
+        const k = cards.findIndex((d) => d.id === c.sd);
+        return (
+          <li class={`item${k >= 0 ? ' cert-row' : ''}`} data-k={k >= 0 ? k : undefined}
+            role={k >= 0 ? 'button' : undefined} tabindex={k >= 0 ? 0 : undefined}
+            aria-label={k >= 0 ? `${c.name}: show its card` : undefined}>
+            <span class="name">{c.name}</span>
+            <span class="lead"></span>
+            <span class="tags">{c.tags.map((t) => <span class="tag">{t}</span>)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<dialog class="dv" aria-label="Certification card">
+  <div class="dv-inner">
+    <div class="dv-stage">
+      <button class="dv-holder" type="button" aria-label="Turn it over">
+        <span class="dv-flip">
+          <img class="dv-face front" alt="" />
+          <img class="dv-face back" src="/certs/card-back.webp" alt="" loading="lazy" />
+        </span>
+      </button>
+    </div>
+    <div class="dv-info">
+      <p class="dv-no"></p>
+      <h3 class="dv-name"></h3>
+      <p class="dv-desc"></p>
+      <dl class="dv-meta">
+        <dt>issuer</dt><dd class="dv-issuer"></dd>
+        <dt>status</dt><dd class="dv-status"></dd>
+        <dt class="dv-date-k">date</dt><dd class="dv-date"></dd>
+      </dl>
+      <div class="dv-actions">
+        <a class="dv-blog">read my notes ↗</a>
+        <a class="dv-verify" target="_blank" rel="noopener">verify on credly ↗</a>
+        <button type="button" class="dv-btn" data-flip>turn over</button>
+        <button type="button" class="dv-btn" data-close>put it back <kbd>esc</kbd></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script type="application/json" id="orb-data" set:html={JSON.stringify(cards).replace(/</g, '\\u003c')} />
+
+<style>
+  /* sits between Education and Certifications, centred: heading over the cards */
+  /* the cards make this row tall already: less room under it, so Things I Do sits closer */
+  .certs { padding-bottom: 0.75rem; }
+
+  /* a row whose card is in front: its name lights up; any card row can be clicked */
+  .cert-row { cursor: pointer; }
+  .cert-row .name { transition: color 0.25s; }
+  .cert-row:hover .name { color: var(--text); }
+  .cert-row.on .name { color: var(--accent); }
+  .cert-row:focus-visible { outline: none; }
+  .cert-row:focus-visible .name { text-decoration: underline; text-underline-offset: 4px; }
+
+  .orb {
+    --cw: 92px;            /* a real SD card: 24 x 32 mm */
+    --ch: 122px;
+    position: relative;
+    height: 146px;
+    margin-top: 0.8rem;
+    outline: none;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+  .orb.dragging { cursor: grabbing; }
+
+  /* a card in its case, facing you wherever it is on the ring */
+  .oc {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--cw);
+    height: var(--ch);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.6));
+    transition: filter 0.16s ease-out, opacity 0.16s ease-out;   /* no will-change: it would keep the card drawn at its small size */
+  }
+  .oc img { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .oc:hover { opacity: 1; }
+  .oc.away { visibility: hidden; }
+  /* the ring only when you've tabbed here, never after Esc / a click */
+  .orb.tabbed:focus-visible .oc.front { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- viewer ---------- */
+  .dv { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--text); overflow: hidden; }
+  .dv::backdrop { background: rgba(6, 6, 6, 0.84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .dv[open] { display: grid; place-items: center; }
+  .dv[open]::backdrop { animation: dv-fade 0.35s ease both; }
+  .dv.closing::backdrop { animation: dv-fade-out 0.46s ease-in both; }
+  .dv.closing .dv-info { opacity: 0; transition: opacity 0.15s ease; }
+  @keyframes dv-fade { from { opacity: 0; } }
+  @keyframes dv-fade-out { to { opacity: 0; } }
+  .dv-inner { display: flex; align-items: center; gap: 3rem; padding: 2rem; max-width: 1000px; }
+  .dv-stage { perspective: 1400px; }
+  .dv-holder { display: block; width: min(330px, 54vh, 70vw); aspect-ratio: 600 / 800; padding: 0; border: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); will-change: transform; }   /* its own layer: the shadow is drawn once, not every frame */
+  .dv-holder:hover { opacity: 1; }
+  .dv-holder:focus, .dv-holder:focus-visible { outline: none; }
+  .dv-flip { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.25, 1); }
+  .dv.flipped .dv-flip { transform: rotateY(180deg); }
+  .dv.closing .dv-flip { transition-duration: 0.3s; }      /* face-up well before it lands */
+  .dv-face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.7)); }
+  .dv-face.back { transform: rotateY(180deg); }
+  .dv-info { width: 280px; font-family: var(--font-mono); transition: opacity 0.4s ease 0.35s, transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) 0.35s; }
+  .dv.entering .dv-info { opacity: 0; transform: translateX(-10px); transition: none; }
+  .dv-no { font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+  .dv-name { margin-top: 0.4rem; font: 400 20px/1.3 var(--font-sans); }
+  /* your words about the card: a quiet box under its name */
+  .dv-desc {
+    margin-top: 0.9rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 0 0 1px #2a2a2a;
+    font: 400 13.5px/1.6 var(--font-sans);
+    color: var(--muted);
+  }
+  .dv-desc:empty { display: none; }
+  .dv-meta { display: grid; grid-template-columns: 4.5rem 1fr; row-gap: 0.35rem; margin-top: 1.2rem; font-size: 12px; }
+  .dv-meta dt { color: var(--nav); }
+  .dv-meta dd { color: var(--muted); }
+  .dv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1.6rem; font-size: 12px; }
+  .dv-verify, .dv-blog { flex-basis: 100%; }
+  .dv-actions a[hidden] { display: none; }
+  .dv-btn { font: inherit; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; }
+  .dv-btn:hover { color: var(--text); }
+  .dv-btn kbd { font: 10px var(--font-mono); padding: 1px 4px; border-radius: 3px; box-shadow: inset 0 0 0 1px #3a3a3a; color: var(--nav); }
+
+  @media (max-width: 700px) {
+    .orb { height: 160px; }
+    .dv-inner { flex-direction: column; gap: 1.2rem; padding: 1rem; }
+    .dv-info { width: min(460px, 84vw); }
+  }
+</style>
+
+<script>
+  import { casePick, cardInsert, cardSlide, cardSeat, cardEject } from '../scripts/sfx.js';
+
+  const orb = document.querySelector('[data-orb]');
+  const data = JSON.parse(document.getElementById('orb-data').textContent);
+  const els = [...orb.querySelectorAll('.oc')];
+  const N = els.length;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mod = (a, n) => ((a % n) + n) % n;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rows = [...document.querySelectorAll('.cert-row')];
+
+  // ring geometry, from the box
+  const geo = { cx: 0, cy: 0, a: 0, b: 0, w: 92, h: 122 };
+  function measure() {
+    const w = orb.clientWidth, h = orb.clientHeight;
+    const cs = getComputedStyle(orb);
+    geo.w = parseFloat(cs.getPropertyValue('--cw')) || 92;
+    geo.h = parseFloat(cs.getPropertyValue('--ch')) || 122;
+    geo.cx = w / 2;
+    geo.cy = h * 0.36;
+    geo.a = Math.min(w * 0.34, 190);                       // the others swing out to the sides and back
+    geo.b = geo.a * 0.14;
+  }
+
+  // rot: the shared rotation, in cards (card k is at the front when rot = k)
+  let rot = 0, target = 0, vel = 0, raf = 0, last = 0, shown = -1;
+
+  function render() {
+    els.forEach((el, i) => {
+      // its own angle on the ring, plus the shared turn; 90deg = the front
+      const th = Math.PI / 2 + ((i - rot) * 2 * Math.PI) / N;
+      const x = geo.cx + geo.a * Math.cos(th);
+      const y = geo.cy + geo.b * Math.sin(th);
+      const depth = Math.sin(th);                         // 1 = nearest, -1 = furthest
+      const near = (depth + 1) / 2;
+      const s = 0.55 + 0.45 * Math.pow(near, 2.2);
+      // a little turn toward the direction it's travelling, more at the sides
+      const yaw = -Math.cos(th) * 18;
+      // flat (2D) once it's facing you, so the browser draws it at full sharpness
+      const turn = Math.abs(yaw) > 0.4 ? ` perspective(600px) rotateY(${yaw.toFixed(2)}deg)` : '';
+      el.style.transform = `translate(${(x - geo.w / 2).toFixed(2)}px, ${(y - geo.h / 2 + near * 14).toFixed(2)}px) scale(${s.toFixed(4)})${turn}`;
+      el.style.zIndex = String(10 + Math.round((depth + 1) * 100));   // nearer cards over further ones
+      el.classList.toggle('front', Math.abs(mod(i - rot + N / 2, N) - N / 2) < 0.5);
+    });
+    const f = mod(Math.round(rot), N);
+    if (f !== shown) {
+      shown = f;
+      rows.forEach((r) => r.classList.toggle('on', +r.dataset.k === f));
+    }
+  }
+
+  // focus (blur, brightness) follows where each card is GOING, not where it is
+  // mid-turn: the card you pick sharpens the moment you pick it, with a short
+  // CSS fade, while the turn plays out on its own
+  let focusedFor = null;
+  function focusTo(to) {
+    if (focusedFor === to) return;
+    focusedFor = to;
+    els.forEach((el, i) => {
+      const th = Math.PI / 2 + ((i - to) * 2 * Math.PI) / N;
+      const f = Math.pow((Math.sin(th) + 1) / 2, 3);          // 1 only for the card that will be in front
+      el.style.opacity = (0.3 + 0.7 * f).toFixed(3);
+      el.style.filter = `blur(${((1 - f) * 3.2).toFixed(2)}px) brightness(${(0.45 + 0.55 * f).toFixed(3)}) drop-shadow(0 ${(4 + f * 8).toFixed(1)}px ${(6 + f * 8).toFixed(1)}px rgba(0,0,0,0.65))`;
+    });
+  }
+
+  function tick(t) {
+    const dt = Math.min(1 / 30, (t - last) / 1000 || 1 / 60);
+    last = t;
+    const k = 95, c = 2 * Math.sqrt(k) * 0.92;             // it glides round and settles
+    vel += ((target - rot) * k - vel * c) * dt;
+    rot += vel * dt;
+    if (reduce) { rot = target; vel = 0; }
+    render();
+    if (Math.abs(target - rot) > 0.0008 || Math.abs(vel) > 0.0008) raf = requestAnimationFrame(tick);
+    else { rot = target; render(); raf = 0; }
+  }
+  const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  function go(to, sound = true) {
+    const t = Math.round(to);
+    if (t !== target && sound) casePick();
+    target = t;
+    focusTo(t);
+    run();
+  }
+  // shortest way round to card i
+  function goTo(i) {
+    const cur = Math.round(target);
+    let d = mod(i - cur, N);
+    if (d > N / 2) d -= N;
+    go(cur + d);
+  }
+
+  // ---------------------------------------------------------------- input
+  let drag = null;
+  // ring only for Tab navigation
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab') orb.classList.add('tabbed'); }, true);
+  orb.addEventListener('blur', () => orb.classList.remove('tabbed'));
+  orb.addEventListener('pointerdown', () => orb.classList.remove('tabbed'));
+  orb.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, r: target, moved: false, id: e.pointerId, card: e.target.closest('.oc') };
+  });
+  orb.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    if (!drag.moved) { drag.moved = true; orb.classList.add('dragging'); orb.setPointerCapture(e.pointerId); }
+    target = drag.r - dx / 140;                           // follows the hand, snaps on release
+    focusTo(Math.round(target));
+    run();
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { moved, card, r } = drag;
+    drag = null;
+    orb.classList.remove('dragging');
+    if (moved) { go(target + (target - r > 0 ? 0.35 : -0.35)); return; }   // a flick carries on to the next card
+    if (!card) return;
+    const i = +card.dataset.i;
+    if (card.classList.contains('front')) open(i, { kind: 'orbit' });
+    else goTo(i);
+  };
+  orb.addEventListener('pointerup', end);
+  orb.addEventListener('pointercancel', end);
+
+  // sideways scroll turns it; up/down scroll is left for the page
+  let acc = 0, accT = 0;
+  orb.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    acc += e.deltaX;
+    clearTimeout(accT);
+    accT = setTimeout(() => { acc = 0; }, 160);
+    if (Math.abs(acc) > 50) { go(target + Math.sign(acc)); acc = 0; }
+  }, { passive: false });
+
+  orb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(target + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(target - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(mod(Math.round(target), N), { kind: 'orbit' }); }
+  });
+  // clicking a cert in the list brings its card round to the front
+  rows.forEach((r) => {
+    const k = +r.dataset.k;
+    r.addEventListener('click', () => goTo(k));
+    r.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(k); } });
+  });
+
+  measure();
+  render();
+  focusTo(0);
+  window.addEventListener('resize', () => { measure(); render(); });
+
+  // ---------------------------------------------------------------- viewer
+  const dlg = document.querySelector('.dv');
+  const holder = dlg.querySelector('.dv-holder');
+  const front = dlg.querySelector('.dv-face.front');
+  const $ = (s) => dlg.querySelector(s);
+  const pre = {};
+  const safe = (u) => (/^https:\/\//i.test(u) || (u.startsWith('/') && !u.startsWith('//')) ? u : '');
+  const getBig = (id) => (pre[id] ??= new Promise((res) => {
+    const im = new Image();
+    im.src = `/certs/${id}-card.webp`;
+    im.decode().then(() => res(im), () => res(im));
+  }));
+  // the full-size card is fetched only when someone is about to open it
+  // (hovering or focusing it, or picking it in the list), never just for visiting
+  els.forEach((el, i) => el.addEventListener('pointerenter', () => getBig(data[i].id), { once: true }));
+  orb.addEventListener('focus', () => getBig(data[mod(Math.round(target), N)].id));
+  rows.forEach((r) => ['pointerenter', 'focus'].forEach((n) => r.addEventListener(n, () => getBig(data[+r.dataset.k].id), { once: true })));
+
+  function fill(d) {
+    dlg.classList.remove('flipped');
+    front.src = `/certs/${d.id}-card.webp`;
+    $('.dv-no').textContent = `card ${String(d.i + 1).padStart(2, '0')} · sd`;
+    $('.dv-name').textContent = d.name;
+    $('.dv-issuer').textContent = d.issuer;
+    $('.dv-status').textContent = d.status;
+    $('.dv-date').textContent = d.date;
+    $('.dv-date').hidden = $('.dv-date-k').hidden = !d.date;
+    const url = safe(d.url), blog = safe(d.blog);
+    $('.dv-verify').hidden = !url;
+    if (url) $('.dv-verify').href = url;
+    $('.dv-desc').textContent = d.desc;
+    $('.dv-blog').hidden = !blog;
+    if (blog) $('.dv-blog').href = blog;
+  }
+  // where el is, relative to the holder's resting place: offset and scale
+  function place(el, s0 = null) {
+    const r = el.getBoundingClientRect();
+    const h = holder.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - (h.left + h.width / 2), y: r.top + r.height / 2 - (h.top + h.height / 2), s: s0 ?? r.width / h.width };
+  }
+  const tf = (p) => `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${p.s.toFixed(4)})`;
+  const over = (el, s0 = null) => tf(place(el, s0));
+
+  let cur = null, busy = false, opening = null;
+  async function open(i, src) {
+    if (busy || dlg.open) return;
+    busy = true;
+    if (src.kind === 'list') { goTo(i); rot = target; vel = 0; render(); focusTo(target); }
+    cur = { i, src };
+    fill(data[i]);
+    await getBig(data[i].id);
+    cardEject();
+    dlg.classList.add('entering');
+    dlg.showModal();
+    holder.focus({ preventScroll: true });
+    if (!reduce) {
+      const start = src.kind === 'orbit' ? over(els[i]) : over(src.el, 0.12);
+      els[i].classList.add('away');
+      requestAnimationFrame(() => dlg.classList.remove('entering'));
+      opening = holder.animate([{ transform: start, opacity: src.kind === 'orbit' ? 1 : 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 680, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      try { await opening.finished; } catch {}
+      opening = null;
+    } else { els[i].classList.add('away'); dlg.classList.remove('entering'); }
+    busy = false;
+  }
+  // seat the real card in the orbit again: a small settle, the click
+  function seat(i, sound) {
+    els[i].classList.remove('away');
+    if (sound === 'seat') cardSeat();          // the slide already played on the way in
+    else if (sound) cardInsert();
+    if (!reduce) els[i].querySelector('img').animate([{ transform: 'translateY(-3px) scale(1.015)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)' });
+  }
+
+  let closing = false;
+  async function close() {
+    if (opening) { opening.finish(); await new Promise((r) => setTimeout(r)); }   // Esc mid-opening: skip to open, then put it back
+    if (busy || !dlg.open) return;
+    busy = true;
+    closing = true;
+    const { i, src } = cur;
+    if (!reduce) {
+      // start from exactly where the card is now (it may be tilted toward the
+      // pointer), with its own tilt transition off so nothing fights the flight
+      const from = getComputedStyle(holder).transform;
+      holder.style.transition = 'none';
+      holder.style.transform = 'none';
+      const p = src.kind === 'orbit' ? place(els[i]) : place(src.el, 0.12);   // measured untilted: lands exactly
+      holder.style.transform = '';
+      dlg.classList.add('closing');                        // flips face-up quickly, fades the backdrop
+      dlg.classList.remove('flipped');
+      // drops back along a slight arc (a little up, then down into the slot),
+      // shrinking steadily, and seats with a tiny push; the click, the real card
+      // and the close all happen on the landing frame
+      const fade = src.kind === 'orbit' ? 1 : 0;
+      const back = holder.animate(
+        [
+          { transform: from === 'none' ? 'none' : from, opacity: 1 },
+          { transform: tf({ x: p.x * 0.5, y: p.y * 0.5 - 18, s: Math.sqrt(p.s) }), opacity: 1, offset: 0.45 },
+          { transform: tf({ x: p.x, y: p.y + 1.5, s: p.s * 1.04 }), opacity: 1, offset: 0.88 },
+          { transform: tf(p), opacity: fade },
+        ],
+        { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' },
+      );
+      const slide = setTimeout(cardSlide, 480 - 80);       // the slide just before it arrives
+      // never hang: if the browser isn't drawing frames, finish on time anyway
+      await Promise.race([back.finished.catch(() => {}), wait(520)]);
+      back.finish();
+      clearTimeout(slide);
+      seat(i, 'seat');                                       // snap + real card + close, all on the landing frame
+    } else seat(i, true);
+    if (dlg.open) dlg.close();
+    dlg.classList.remove('closing');
+    holder.getAnimations().forEach((a) => a.cancel());
+    holder.style.transition = '';
+    closing = false;
+    // focus goes back where it was (for keyboard users), without drawing the ring
+    orb.classList.remove('tabbed');
+    (src.kind === 'orbit' ? orb : src.el).focus({ preventScroll: true, focusVisible: false });
+    busy = false;
+  }
+
+  // Esc: handled as a key press so the dialog stays open while the card flies home
+  // (some browsers close a dialog on Esc even if its cancel event is prevented)
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  // if the browser shuts it anyway, the card goes straight back with its click: no gap
+  dlg.addEventListener('close', () => {
+    if (closing || !cur) return;
+    holder.getAnimations().forEach((a) => a.cancel());
+    dlg.classList.remove('closing', 'flipped');
+    seat(cur.i, true);
+    busy = false;
+  });
+
+  holder.addEventListener('click', () => { if (!busy) dlg.classList.toggle('flipped'); });
+  $('[data-flip]').addEventListener('click', () => { if (!busy) dlg.classList.toggle('flipped'); });
+  $('[data-close]').addEventListener('click', close);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.classList.contains('dv-inner')) close(); });
+  if (!reduce) {
+    dlg.addEventListener('pointermove', (e) => {
+      if (busy) return;
+      const r = holder.getBoundingClientRect();
+      const nx = clamp((e.clientX - (r.left + r.width / 2)) / r.width, -1, 1);
+      const ny = clamp((e.clientY - (r.top + r.height / 2)) / r.height, -1, 1);
+      holder.style.transform = `rotateY(${nx * 9}deg) rotateX(${-ny * 7}deg)`;
+    });
+    dlg.addEventListener('pointerleave', () => { holder.style.transform = ''; });
+  }
+</script>
