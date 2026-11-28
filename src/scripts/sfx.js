@@ -220,9 +220,7 @@ export function cardSlide() {
 export function cardSeat() {
   if (!ready()) return;
   const t = ctx.currentTime;
-  snap(t, 0.42, 3000);                     // the snap
-  thock(t, 0.32, 210, 95);                 // and the body
-  snap(t + 0.026, 0.13, 5200);             // the latch catches
+  thock(t, 0.34, 190, 120);                // one soft tuut as it seats
 }
 export function cardInsert() {
   if (!ready()) return;
