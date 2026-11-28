@@ -99,15 +99,15 @@ const cards = CERTS.filter((c) => c.sd).map((c, i) => ({
 
   /* ---------- viewer ---------- */
   :global(html.dv-lock), :global(html.dv-lock body) { overflow: hidden; overscroll-behavior: none; }
-  .dv { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--text); overflow: hidden; }
+  .dv { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--text); overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }   /* scrolls whenever the open card + its text are taller than the screen (short or sideways phones too) */
   .dv::backdrop { background: rgba(6, 6, 6, 0.84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  .dv[open] { display: grid; place-items: center; }
+  .dv[open] { display: flex; }
   .dv[open]::backdrop { animation: dv-fade 0.35s ease both; }
   .dv.closing::backdrop { animation: dv-fade-out 0.46s ease-in both; }
   .dv.closing .dv-info { opacity: 0; transition: opacity 0.15s ease; }
   @keyframes dv-fade { from { opacity: 0; } }
   @keyframes dv-fade-out { to { opacity: 0; } }
-  .dv-inner { display: flex; align-items: center; gap: 3rem; padding: 2rem; max-width: 1000px; }
+  .dv-inner { display: flex; align-items: center; gap: 3rem; margin: auto; padding: 2rem; max-width: 1000px; }   /* auto margins centre it, and drop to 0 so the top never clips */
   .dv-stage { perspective: 1400px; }
   .dv-holder { display: block; width: min(330px, 54vh, 70vw); aspect-ratio: 600 / 800; padding: 0; border: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); will-change: transform; }   /* its own layer: the shadow is drawn once, not every frame */
   .dv-holder:hover { opacity: 1; }
@@ -143,11 +143,8 @@ const cards = CERTS.filter((c) => c.sd).map((c, i) => ({
   .dv-btn kbd { font: 10px var(--font-mono); padding: 1px 4px; border-radius: 3px; box-shadow: inset 0 0 0 1px #3a3a3a; color: var(--nav); }
 
   @media (max-width: 700px) {
-    /* phones: the open card + its description can be taller than the screen,
-       so the view itself scrolls (the page behind stays locked) */
-    .dv { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-    .dv[open] { place-items: start center; }
-    .dv-inner { flex-direction: column; gap: 1.2rem; padding: 1.5rem 1rem 3rem; }
+    /* phones: card on top, text under it, starting at the top of the view */
+    .dv-inner { flex-direction: column; gap: 1.2rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
     .dv-holder { width: min(250px, 62vw, 46vh); }
     .dv-info { width: min(460px, 84vw); }
   }
