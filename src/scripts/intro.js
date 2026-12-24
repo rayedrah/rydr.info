@@ -132,12 +132,13 @@ function createGrainName(intro, canvas, name, still) {
   gl.uniform1f(U.uSeed, Number.isFinite(visit?.seed) ? visit.seed : 0);
 
   let dpr = 1;
-  let rect = null;   // the box around the name, px, relative to the intro section
+  let rect = null;   // the box around the name, px, relative to the name
   let running = false;
   let visible = true;
 
-  // The canvas is absolutely positioned inside the intro section and covers just
-  // the box around the name, so it scrolls with the page natively. (It used to be
+  // The canvas is absolutely positioned inside the name itself and covers just
+  // the box around it, so it scrolls with the page natively and stays with the
+  // name when the intro changes height (phone toolbars). (It used to be
   // a fixed full-screen layer moved by JS on scroll, which lagged behind fast
   // touch scrolling and made the name wobble against the prompt.)
   // Draw a blurred and a sharp copy of the name into the two masks.
@@ -148,13 +149,13 @@ function createGrainName(intro, canvas, name, still) {
     const lineH = parseFloat(cs.lineHeight) || size;
     const blur = size * BLUR;
     const pad = blur * 3;
-    const ir = intro.getBoundingClientRect();
+    const nr = name.getBoundingClientRect();
     const words = [...name.querySelectorAll('.word')].map((w) => ({ w, r: w.getBoundingClientRect() }));
     const x0 = Math.min(...words.map((o) => o.r.left)) - pad;
     const y0 = Math.min(...words.map((o) => o.r.top)) - pad;
     const x1 = Math.max(...words.map((o) => o.r.right)) + pad;
     const y1 = Math.max(...words.map((o) => o.r.bottom)) + pad;
-    rect = { x: x0 - ir.left, y: y0 - ir.top, w: x1 - x0, h: y1 - y0 };
+    rect = { x: x0 - nr.left, y: y0 - nr.top, w: x1 - x0, h: y1 - y0 };
 
     Object.assign(canvas.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
     canvas.width = Math.ceil(rect.w * dpr);

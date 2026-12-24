@@ -410,7 +410,7 @@ body { text-shadow: 0 0 2px #000, 0 0 8px rgba(0, 0, 0, 0.85); }
 }
 
 /* lime grain band around the name: a canvas over just the name's box, inside the
-   intro section, so it scrolls with the page (intro.js sets its position and size) */
+   name, so it moves with it (intro.js sets its position and size) */
 .intro-grain {
   position: absolute;
   z-index: -1;
