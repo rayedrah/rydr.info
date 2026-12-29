@@ -3,9 +3,16 @@
 // title sits in the left column (scripts/media.js; on phones it opens under its row).
 // Items without `art` (books) are plain rows.
 import Stars from './Stars.astro';
-import { when } from '../data/media.js';
+import { when, monthOf } from '../data/media.js';
 const { title, items, verb } = Astro.props;
 const art = items.every((m) => m.art);
+// grouped by the month it was watched or read; the items arrive newest first
+const months = [];
+for (const m of items) {
+  const key = m.date.slice(0, 7);
+  if (months.at(-1)?.key !== key) months.push({ key, name: monthOf(m.date), items: [] });
+  months.at(-1).items.push(m);
+}
 ---
 <section class="row media" data-media={art}>
   <div class="label">
@@ -18,20 +25,27 @@ const art = items.every((m) => m.art);
       </div>
     )}
   </div>
-  <ul class="body list">
-    {items.map((m) => {
-      const Row = art ? 'a' : 'div';
-      const props = art ? { href: m.url, target: '_blank', rel: 'noopener', 'data-art': m.art, 'data-note': `${verb} ${when(m.date)}` } : {};
-      return (
-        <li>
-          <Row class:list={['item', { mi: art }]} {...props}>
-            <span class="name">{m.title}</span>
-            <span class="mi-by">{m.by}</span>
-            <span class="lead"></span>
-            {m.rating && <Stars n={m.rating} />}
-          </Row>
-        </li>
-      );
-    })}
-  </ul>
+  <div class="body">
+    {months.map((g) => (
+      <div class="month">
+        <h3>{g.name}</h3>
+        <ul class="list">
+          {g.items.map((m) => {
+            const Row = art ? 'a' : 'div';
+            const props = art ? { href: m.url, target: '_blank', rel: 'noopener', 'data-art': m.art, 'data-note': `${verb} ${when(m.date)}` } : {};
+            return (
+              <li>
+                <Row class:list={['item', { mi: art }]} {...props}>
+                  <span class="name">{m.title}</span>
+                  <span class="mi-by">{m.by}</span>
+                  <span class="lead"></span>
+                  {m.rating && <Stars n={m.rating} />}
+                </Row>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))}
+  </div>
 </section>

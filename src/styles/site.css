@@ -669,6 +669,8 @@ button.txt.plain { background: none; border: 0; padding: 0; margin: 0; font: inh
 .media > .label { align-self: stretch; }
 .media .name { font-family: var(--font-mono); font-size: 14px; }
 .media .item, .media-latest .item { justify-content: flex-start; }
+.month + .month { margin-top: 1.5rem; }
+.month h3 { font-family: var(--font-mono); font-weight: 400; font-size: 13px; line-height: 24px; text-transform: uppercase; color: var(--muted); }
 .mi .name { color: var(--text-2); }
 .mi:hover { opacity: 1; }
 .mv-link, .mv-link:hover { display: block; opacity: 1; }
