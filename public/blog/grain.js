@@ -390,6 +390,7 @@ export function initGrain() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       // pass 2: every speck reads it
       gl.useProgram(S.prog);
+      gl.bindTexture(gl.TEXTURE_2D, field.tex);   // the coverage probe binds its own texture when it is made
       gl.uniform1f(S.u.uTime, t);
       gl.uniform1f(S.u.uGain, gain);
     } else {
