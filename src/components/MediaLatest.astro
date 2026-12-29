@@ -6,7 +6,7 @@ const newest = (list, n) => [...list].sort((a, b) => b.date.localeCompare(a.date
 const latest = [...newest(FILMS, 3).map((m) => ({ ...m, kind: 'film' })), ...BOOKS.slice(0, 2).map((m) => ({ ...m, kind: 'book' }))];
 ---
 <section class="row media-latest">
-  <div class="label"><h2 data-tglitch>Media</h2><span class="sub"><a href="media.html">Full list</a></span></div>
+  <div class="label"><h2 data-tglitch>Recent Media</h2><span class="sub"><a href="media.html">Full list</a></span></div>
   <ul class="body list">
     {latest.map((m) => (
       <li class="item">
