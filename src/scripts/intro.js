@@ -5,7 +5,7 @@
 // clock from grain.js), drawn only inside the letters / the halo.
 // The typing plays once per visit; after that the name pops up straight away.
 
-import { VERT, GRAIN_LIB, STORE, compile } from './grain.js';
+import { VERT, GRAIN_LIB, STORE, FRAME_MS, compile } from './grain.js';
 
 const KEY = 'rydr-intro-seen';
 const BLUR = 0.16;   // halo size as a fraction of the font size
@@ -13,6 +13,7 @@ const BLUR = 0.16;   // halo size as a fraction of the font size
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const FRAG = GRAIN_LIB + `
+const float DOT = 1.5;     // speck size in device pixels
 uniform sampler2D uMask;   // blurred copy of the name (lime halo)
 uniform sampler2D uText;   // sharp copy of the name (letters)
 uniform vec2  uView;       // screen size, device px
@@ -32,7 +33,7 @@ void main() {
   vec2 uv = sfc / uView;
   vec2 c = (uv - 0.5) * vec2(uView.x / uView.y, 2.0) * ZOOM;
   vec2 p = (rnd2(vec2(uSeed, 17.0)) - 0.5) * 200.0;
-  vec2 cell = floor(sfc / SPECK);
+  vec2 cell = floor(sfc / DOT);
   vec2 r = rnd2(cell);
   float ang = TAU * r.y + uTime * CHURN * (2.0 * rnd2(cell + 71.3).x - 1.0);
   p += JITTER * pow(r.x, 1.5) * vec2(cos(ang), sin(ang));
@@ -205,12 +206,13 @@ function createGrainName(intro, canvas, name, still) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  function loop() {
+  let drawn = 0;
+  function loop(now) {
     if (!running || still || !visible || document.hidden) {
       running = false;
       return;
     }
-    draw();
+    if (now - drawn >= FRAME_MS) { drawn = now; draw(); }
     requestAnimationFrame(loop);
   }
   function kick() {
