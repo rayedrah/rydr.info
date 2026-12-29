@@ -4,7 +4,9 @@
 // Items without `art` are plain rows.
 import Stars from './Stars.astro';
 import { when, monthOf } from '../data/media.js';
-const { title, items, verb } = Astro.props;
+// `page` puts the page heading in the left column and the section's own beside it, like Experience.
+const { title, items, verb, page } = Astro.props;
+const count = `${items.filter((m) => m.status !== 'reading').length} ${verb}`;
 const art = items.every((m) => m.art);
 // films are grouped by the month they were watched, books by status; the items arrive in order
 const months = [];
@@ -16,8 +18,8 @@ for (const m of items) {
 ---
 <section class="row media" data-media={art}>
   <div class="label">
-    <h2 data-tglitch>{title}</h2>
-    <span class="sub">{items.filter((m) => m.status !== 'reading').length} {verb}</span>
+    {page ? <h1 data-tglitch>{page.title}</h1> : <h2 data-tglitch>{title}</h2>}
+    <span class="sub">{page ? page.sub : count}</span>
     {art && (
       <div class="mv" aria-hidden="true">
         <a class="mv-link" target="_blank" rel="noopener" tabindex="-1"><canvas width="216" height="312"></canvas></a>
@@ -26,6 +28,12 @@ for (const m of items) {
     )}
   </div>
   <div class="body">
+    {page && (
+      <div class="group-head">
+        <h2 data-tglitch>{title}</h2>
+        <p class="sub">{count}</p>
+      </div>
+    )}
     {months.map((g) => (
       <div class="month">
         <h3>{g.name}</h3>
