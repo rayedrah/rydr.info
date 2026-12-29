@@ -6,6 +6,7 @@
   {"title": "The Truman Show", "year": 1998, "rating": 4.5, "date": "2026-12-28", "slug": "the-truman-show"},
   {"title": "Avengers: Doomsday", "year": 2026, "rating": 4.0, "date": "2026-12-19", "slug": "avengers-doomsday"},
   {"title": "Spider-Man: Brand New Day", "year": 2026, "rating": 4.0, "date": "2026-07-31", "slug": "spider-man-brand-new-day"},
+  {"title": "Project Hail Mary", "year": 2026, "rating": 4.0, "date": "2026-03-29", "slug": "project-hail-mary"},
   {"title": "Whiplash", "year": 2014, "rating": 4.5, "date": "2026-02-20", "slug": "whiplash-2014"},
   {"title": "Triangle", "year": 2009, "rating": 4.0, "date": "2020-10-16", "slug": "triangle-2009"}
 ]
