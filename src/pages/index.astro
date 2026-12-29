@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import BrainButton from '../components/BrainButton.astro';
 import { PROJECTS, EXPERIENCE, LINKS } from '../data/site.js';
 
 const recent = PROJECTS.slice(0, 4);
@@ -69,8 +68,6 @@ const now = EXPERIENCE[0].items.slice(0, 4);
       ))}
     </ul>
   </section>
-
-  <BrainButton />
 
   <section class="row" data-object-host>
     <div class="label">

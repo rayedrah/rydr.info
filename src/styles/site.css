@@ -529,7 +529,7 @@ canvas[data-object] { display: block; image-rendering: pixelated; }
   .hero-obj.sm { width: 84px; height: 96px; }
 }
 @media (max-width: 420px) {
-  .brain-btn .brain-canvas, .brain-canvas { width: 52px !important; height: 44px !important; }
+  .brain-btn .brain-canvas, .brain-canvas { width: 60px !important; height: 51px !important; }
   .brain-btn { right: 8px !important; bottom: 8px !important; }
 }
 

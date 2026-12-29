@@ -3,6 +3,7 @@ import '@fontsource/uncut-sans/400.css';
 import '@fontsource/uncut-sans/500.css';
 import '@fontsource/syne/800.css';
 import '../styles/site.css';
+import BrainButton from '../components/BrainButton.astro';
 import { LINKS } from '../data/site.js';
 
 interface Props {
@@ -27,8 +28,8 @@ const nav = [
   { key: 'experience', href: 'experience.html', label: 'experience' },
   { key: 'projects', href: 'projects.html', label: 'projects' },
   { key: 'media', href: 'media.html', label: 'media' },
-  { key: 'blog', href: 'blog/', label: 'blog' },
   { key: 'contact', href: 'contact.html', label: 'contact' },
+  { key: 'blog', href: 'blog/', label: 'blog' },
 ];
 ---
 <!doctype html>
@@ -94,6 +95,8 @@ const nav = [
       </div>
     </div>
   </footer>
+
+  <BrainButton />
 
   <script>
     import '../scripts/site.js';
