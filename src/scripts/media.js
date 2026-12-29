@@ -2,11 +2,13 @@
 // A poster is 54 x 39 characters, 2 bytes each (public/media/<film>.bin, made by
 // scripts/letterboxd.py): a block glyph, then foreground << 4 | background.
 // It loads when first needed. The old poster tears into the new one: rows of
-// characters slip sideways and lock, and one soft tap plays as the last one lands.
-import { posterLand } from './sfx.js';
+// characters slip sideways and lock. Every title clicks the moment you land on it.
+import { titleClick } from './sfx.js';
 
 const C = 54, R = 39, N = C * R, CW = 4, CH = 8, W = C * CW, H = R * CH;
 const TICK = 40, FRAMES = 7;
+const SWEEP = 200;    // ms: titles entered closer together than this are a sweep
+const SETTLE = 90;    // ms to rest on a title that ends a sweep
 const phone = window.matchMedia('(max-width: 768px)');
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const rnd = (n) => (Math.random() * n) | 0;
@@ -68,7 +70,7 @@ function initList(list) {
   const link = view.querySelector('.mv-link');
   const note = view.querySelector('.mv-date');
   const rows = [...list.querySelectorAll('.mi')];
-  let cur = null, shown = null, timer = 0, run = 0;
+  let cur = null, shown = null, timer = 0, run = 0, entered = -SWEEP;
 
   function paint(cells) {
     for (let i = 0; i < N; i++) {
@@ -92,7 +94,7 @@ function initList(list) {
     (function frame(now) {
       if (id !== run) return;
       const k = Math.max(0, Math.floor((now - t0) / TICK));
-      if (k >= FRAMES) { paint(next); posterLand(); return; }
+      if (k >= FRAMES) { paint(next); return; }
       if (k !== last) { last = k; tear(buf, from, next, k); paint(buf); }
       requestAnimationFrame(frame);
     })(t0);
@@ -124,14 +126,19 @@ function initList(list) {
   }
 
   rows.forEach((row) => {
-    // a short wait, so sweeping down the list doesn't glitch at every row
+    // every title clicks the moment you land on it. Its poster starts then too, except
+    // while you run down the list: then only the one you stop on is shown
     row.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'touch' || phone.matches) return;
       clearTimeout(timer);
-      timer = setTimeout(() => show(row), 50);
+      const now = performance.now(), sweeping = now - entered < SWEEP;
+      entered = now;
+      if (row !== cur) titleClick();
+      if (sweeping) timer = setTimeout(() => show(row), SETTLE);
+      else show(row);
     });
     row.addEventListener('pointerleave', () => clearTimeout(timer));
-    row.addEventListener('focus', () => { if (!phone.matches && row.matches(':focus-visible')) show(row); });
+    row.addEventListener('focus', () => { if (!phone.matches && row.matches(':focus-visible')) { if (row !== cur) titleClick(); show(row); } });
     // titles link to Letterboxd. On phones the first tap shows the poster, the next one follows the link
     row.addEventListener('click', (e) => {
       clearTimeout(timer);
