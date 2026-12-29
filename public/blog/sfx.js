@@ -118,10 +118,22 @@ export function glitchSound(g, holdMs, dir) {
   for (let i = 0; i < n; i++) squelch(t + i * 0.014, 0.09 + 0.09 * g, pick(lo, lo + 1500));
 }
 
-// media page: one soft low tap on the frame a new poster locks in, nothing while it glitches
-export function posterLand() {
+// media page: a mouse-button click on every title, a bright snap with a small hard body.
+// Each one is tuned slightly differently and quick repeats are lighter, so running
+// down the list sounds like a ratchet instead of one sample repeating.
+let lastTitle = 0;
+export function titleClick() {
   if (!ready()) return;
-  thock(ctx.currentTime, 0.11, 165, 105);
+  const t = ctx.currentTime, v = t - lastTitle < 0.15 ? 0.6 : 1, r = pick(0.94, 1.06);
+  lastTitle = t;
+  snap(t, 0.24 * v, 3000 * r);
+  const o = ctx.createOscillator();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(1500 * r, t);
+  o.frequency.exponentialRampToValueAtTime(700, t + 0.014);
+  o.connect(env(t, 0.014, 0.1 * v)).connect(out);
+  o.start(t);
+  o.stop(t + 0.024);
 }
 
 export function navSound() {

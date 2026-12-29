@@ -28,6 +28,7 @@
 
 html {
   background: var(--bg);
+  overscroll-behavior-y: none;   /* no bounce past the top or bottom: it showed a strip of grain under the footer */
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -42,7 +43,6 @@ body {
   line-height: 1.5;
   color: var(--text);
   background: transparent;           /* the grain canvas sits behind */
-  overscroll-behavior-y: none;
 }
 
 ::selection { background: var(--text); color: var(--bg); }
