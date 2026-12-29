@@ -1,10 +1,11 @@
 [
-  {"title": "The Guilty", "year": 2021, "rating": 2.0, "date": "2026-12-29", "slug": "the-guilty-2021"},
-  {"title": "Fractured", "year": 2019, "rating": 3.0, "date": "2026-12-29", "slug": "fractured-2019"},
-  {"title": "Hereditary", "year": 2018, "rating": 1.5, "date": "2026-12-29", "slug": "hereditary"},
-  {"title": "Joker", "year": 2019, "rating": 4.5, "date": "2026-12-29", "slug": "joker-2019"},
-  {"title": "Us", "year": 2019, "rating": 3.0, "date": "2026-12-29", "slug": "us-2019"},
-  {"title": "The Platform", "year": 2019, "rating": 4.0, "date": "2026-12-29", "slug": "the-platform"},
-  {"title": "Get Out", "year": 2017, "rating": 4.0, "date": "2026-12-29", "slug": "get-out-2017"},
-  {"title": "Shutter Island", "year": 2010, "rating": 4.0, "date": "2026-11-21", "slug": "shutter-island"}
+  {"title": "Shutter Island", "year": 2010, "rating": 3.5, "date": "2026-11-21", "slug": "shutter-island"},
+  {"title": "Hereditary", "year": 2018, "rating": 1.5, "date": "2026-07-13", "slug": "hereditary"},
+  {"title": "Fractured", "year": 2019, "rating": 2.5, "date": "2023-08-13", "slug": "fractured-2019"},
+  {"title": "Get Out", "year": 2017, "rating": 3.5, "date": "2022-03-18", "slug": "get-out-2017"},
+  {"title": "Joker", "year": 2019, "rating": 4.5, "date": "2022-02-26", "slug": "joker-2019"},
+  {"title": "Us", "year": 2019, "rating": 3.0, "date": "2022-01-22", "slug": "us-2019"},
+  {"title": "The Guilty", "year": 2021, "rating": 2.0, "date": "2021-09-13", "slug": "the-guilty-2021"},
+  {"title": "The Silence of the Lambs", "year": 1991, "rating": 3.5, "date": "2021-05-23", "slug": "the-silence-of-the-lambs"},
+  {"title": "The Platform", "year": 2019, "rating": 3.5, "date": "2020-11-16", "slug": "the-platform"}
 ]
