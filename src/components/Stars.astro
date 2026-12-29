@@ -1,0 +1,6 @@
+---
+// pixel stars: 11 px each on a 14 px pitch; halves stop on the star's middle column
+const { n } = Astro.props;
+const w = Math.floor(n) * 14 + (n % 1 ? 6 : 0);
+---
+<span class="stars" role="img" aria-label={`${n} out of 5`}><i style={`width:${w}px`}></i></span>

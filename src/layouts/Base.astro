@@ -7,7 +7,7 @@ import { LINKS } from '../data/site.js';
 
 interface Props {
   title: string;
-  active?: 'home' | 'about' | 'experience' | 'projects' | 'contact';
+  active?: 'home' | 'about' | 'experience' | 'projects' | 'media' | 'contact';
   description?: string;
   bodyClass?: string;
 }
@@ -26,6 +26,7 @@ const nav = [
   { key: 'about', href: 'about.html', label: 'about' },
   { key: 'experience', href: 'experience.html', label: 'experience' },
   { key: 'projects', href: 'projects.html', label: 'projects' },
+  { key: 'media', href: 'media.html', label: 'media' },
   { key: 'blog', href: 'blog/', label: 'blog' },
   { key: 'contact', href: 'contact.html', label: 'contact' },
 ];

@@ -7,6 +7,7 @@ import { initTextGlitch } from './textglitch.js';
 import { initObjects } from './objects.js';
 import { initSfx } from './sfx.js';
 import { initIntro } from './intro.js';
+import { initMedia } from './media.js';
 import { LINKS } from '../data/site.js';
 
 function initNav() {
@@ -31,6 +32,7 @@ function initTerminal() {
     about: 'about.html',
     experience: 'experience.html',
     projects: 'projects.html',
+    media: 'media.html',
     contact: 'contact.html',
     blog: 'blog/',
   };
@@ -71,7 +73,7 @@ function initTerminal() {
       print('student affiliate scholar @ tech justice lab');
     },
     skills() { print('pentesting, vapt, blue team, ctf, python, bash, linux, nmap, wireshark, burp, docker, tailscale'); },
-    ls() { print('home  about  experience  projects  blog/  contact  resume.pdf'); },
+    ls() { print('home  about  experience  projects  media  blog/  contact  resume.pdf'); },
     resume() { print('opening resume.pdf ...'); window.open(LINKS.resume, '_blank'); },
     contact() {
       print('email     contact@rydr.info');
@@ -95,7 +97,7 @@ function initTerminal() {
     if (cmd === 'sudo') print('permission denied. you are not root. nice try.');
     else if (cmd === 'cd') {
       const key = arg.toLowerCase().replace(/^\/+|\/+$/g, '');
-      if (!key) print('usage: cd <home|about|experience|projects|blog|contact>');
+      if (!key) print('usage: cd <home|about|experience|projects|media|blog|contact>');
       else if (PAGES[key]) go(PAGES[key], `opening ${key} ...`);
       else print(`no such page: ${key}`);
     } else if (cmd === 'cat' && /brain\.?log/i.test(arg)) COMMANDS.blog();
@@ -115,6 +117,7 @@ function boot() {
   initSfx();
   initIntro();
   initNav();
+  initMedia();
   initTerminal();
 }
 

@@ -1,0 +1,37 @@
+name: Update films from Letterboxd
+
+on:
+  schedule:
+    - cron: '17 9 * * *'   # daily, early morning in Indiana
+  workflow_dispatch:       # or by hand: Actions > this workflow > Run workflow
+
+permissions:
+  contents: write
+  actions: write           # to start the deploy
+
+concurrency:
+  group: films
+
+jobs:
+  films:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.3.0 numpy==2.2.6
+      - run: python scripts/letterboxd.py
+      - name: Save and deploy if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/data/films.json public/media
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update films from Letterboxd"
+          git push
+          # a push made with this token doesn't start other workflows, so start the deploy
+          gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"

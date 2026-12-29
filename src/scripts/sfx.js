@@ -118,6 +118,12 @@ export function glitchSound(g, holdMs, dir) {
   for (let i = 0; i < n; i++) squelch(t + i * 0.014, 0.09 + 0.09 * g, pick(lo, lo + 1500));
 }
 
+// media page: one soft low tap on the frame a new poster locks in, nothing while it glitches
+export function posterLand() {
+  if (!ready()) return;
+  thock(ctx.currentTime, 0.11, 165, 105);
+}
+
 export function navSound() {
   if (!ready()) return;
   const t = ctx.currentTime;
