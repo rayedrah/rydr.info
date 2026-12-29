@@ -16,7 +16,7 @@
   {"title": "Joker", "year": 2019, "rating": 4.5, "date": "2022-02-26", "slug": "joker-2019", "entry": 1663864870, "genre": "Drama"},
   {"title": "Us", "year": 2019, "rating": 3.0, "date": "2022-01-22", "slug": "us-2019", "entry": 1663861382, "genre": "Thriller"},
   {"title": "The Guilty", "year": 2021, "rating": 2.0, "date": "2021-09-13", "slug": "the-guilty-2021", "entry": 1663866952, "genre": "Drama"},
-  {"title": "The Silence of the Lambs", "year": 1991, "rating": 3.5, "date": "2021-05-23", "slug": "the-silence-of-the-lambs", "entry": 1663859775, "genre": "Crime"},
+  {"title": "The Silence of the Lambs", "year": 1991, "rating": 3.0, "date": "2021-05-23", "slug": "the-silence-of-the-lambs", "entry": 1663859775, "genre": "Crime"},
   {"title": "The Platform", "year": 2019, "rating": 3.5, "date": "2020-11-16", "slug": "the-platform", "entry": 1663862107, "genre": "Thriller"},
   {"title": "Triangle", "year": 2009, "rating": 4.0, "date": "2020-10-16", "slug": "triangle-2009", "genre": "Horror"}
 ]
