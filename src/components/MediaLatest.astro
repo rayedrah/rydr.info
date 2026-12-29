@@ -1,9 +1,9 @@
 ---
-// About: the 3 latest films, then the 2 latest books, linking to the full list
+// About: the 3 latest films, then 2 books (reading first, then the latest added), linking to the full list
 import Stars from './Stars.astro';
 import { FILMS, BOOKS } from '../data/media.js';
 const newest = (list, n) => [...list].sort((a, b) => b.date.localeCompare(a.date)).slice(0, n);
-const latest = [...newest(FILMS, 3).map((m) => ({ ...m, kind: 'film' })), ...newest(BOOKS, 2).map((m) => ({ ...m, kind: 'book' }))];
+const latest = [...newest(FILMS, 3).map((m) => ({ ...m, kind: 'film' })), ...BOOKS.slice(0, 2).map((m) => ({ ...m, kind: 'book' }))];
 ---
 <section class="row media-latest">
   <div class="label"><h2 data-tglitch>Media</h2><span class="sub"><a href="media.html">Full list</a></span></div>

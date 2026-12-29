@@ -10,7 +10,7 @@ permissions:
   actions: write           # to start the deploy
 
 concurrency:
-  group: films
+  group: films             # shared with books.yml, so the two jobs never push at once
 
 jobs:
   films:
