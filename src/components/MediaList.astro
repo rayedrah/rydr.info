@@ -22,7 +22,7 @@ for (const m of items) {
     <span class="sub">{page ? page.sub : count}</span>
     {art && (
       <div class="mv" aria-hidden="true">
-        <a class="mv-link" target="_blank" rel="noopener" tabindex="-1"><canvas width="216" height="312"></canvas></a>
+        <a class="mv-link" target="_blank" rel="noopener" tabindex="-1"><canvas width="216" height="312"></canvas><img width="216" height="312" alt="" hidden></a>
         <p class="mv-date"></p>
       </div>
     )}
@@ -40,7 +40,7 @@ for (const m of items) {
         <ul class="list">
           {g.items.map((m) => {
             const Row = art ? 'a' : 'div';
-            const props = art ? { href: m.url, target: '_blank', rel: 'noopener', 'data-art': m.art, 'data-note': m.status ?? `${verb} ${when(m.date)}` } : {};
+            const props = art ? { href: m.url, target: '_blank', rel: 'noopener', 'data-art': m.art, 'data-clear': m.clear, 'data-note': m.status ?? `${verb} ${when(m.date)}` } : {};
             return (
               <li>
                 <Row class:list={['item', { mi: art }]} {...props}>

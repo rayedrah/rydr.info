@@ -2,7 +2,8 @@
 // A poster is 54 x 39 characters, 2 bytes each (public/media/<film>.bin, made by
 // scripts/letterboxd.py): a block glyph, then foreground << 4 | background.
 // It loads when first needed. The old poster tears into the new one: rows of
-// characters slip sideways and lock. Every title clicks the moment you land on it.
+// characters slip sideways and lock. A row with data-clear shows that picture as it is,
+// with no ANSI art and no tear. Every title clicks the moment you land on it.
 import { titleClick } from './sfx.js';
 
 const C = 54, R = 39, N = C * R, CW = 4, CH = 8, W = C * CW, H = R * CH;
@@ -63,7 +64,9 @@ function initList(list) {
   const view = list.querySelector('.mv');
   if (!view) return;
   const home = view.parentNode;
-  const g = view.querySelector('canvas').getContext('2d');
+  const canvas = view.querySelector('canvas');
+  const clear = view.querySelector('img');
+  const g = canvas.getContext('2d');
   const img = g.createImageData(W, H);
   const px = new Uint32Array(img.data.buffer);
   const buf = new Uint8Array(N * 2);
@@ -86,6 +89,8 @@ function initList(list) {
     let next;
     try { next = await load(art); } catch { return; }
     if (id !== run) return;                  // already on another title
+    clear.hidden = true;
+    canvas.hidden = false;
     const from = shown ?? next;
     shown = next;
     if (!play || still.matches) { paint(next); return; }
@@ -100,6 +105,18 @@ function initList(list) {
     })(t0);
   }
 
+  async function swapClear(src) {
+    const id = ++run;
+    const pic = new Image();
+    pic.src = src;
+    try { await pic.decode(); } catch { return; }
+    if (id !== run) return;
+    clear.src = src;
+    clear.hidden = false;
+    canvas.hidden = true;
+    shown = null;                            // the next poster doesn't tear out of an old one
+  }
+
   function show(row, play = true) {
     if (row === cur) return;
     cur?.classList.remove('on');
@@ -107,7 +124,8 @@ function initList(list) {
     row.classList.add('on');
     note.textContent = row.dataset.note;
     link.href = row.href;
-    swap(row.dataset.art, play);
+    if (row.dataset.clear) swapClear(row.dataset.clear);
+    else swap(row.dataset.art, play);
   }
 
   function close() {
