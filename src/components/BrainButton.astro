@@ -1,12 +1,15 @@
 ---
 // Floating brain button that opens Brain Log (the blog).
 // A slowly rotating grey brain with a bitmap / halftone texture that now and
-// then glitches pink and snaps back (scripts/objects.js), with a brain.log
-// label on hover.
+// then glitches pink and snaps back (scripts/objects.js), with brain.log
+// curved over the top of the brain on hover.
 ---
 <a class="brain-btn" href="blog/" aria-label="Brain Log: read my notes">
   <canvas class="brain-canvas" data-object="brain" data-glitch="auto" aria-hidden="true"></canvas>
-  <span class="brain-tip" aria-hidden="true">brain.log</span>
+  <svg class="brain-tip" viewBox="0 0 108 91" aria-hidden="true">
+    <path id="brainArc" d="M 2 47 A 52 43 0 0 1 106 47" fill="none" stroke="none" />
+    <text text-anchor="middle"><textPath href="#brainArc" startOffset="50%">brain.log</textPath></text>
+  </svg>
 </a>
 
 <style>
@@ -24,24 +27,26 @@
   .brain-btn:hover, .brain-btn:focus-visible { transform: translateY(-3px) scale(1.06); opacity: 1; outline: none; }
   .brain-canvas { display: block; width: 108px; height: 91px; image-rendering: pixelated; }
 
-  /* label slides out to the left on hover */
+  /* brain.log follows the brain's top edge and pops up on hover */
   .brain-tip {
     position: absolute;
-    right: calc(100% + 6px);
-    top: 50%;
-    transform: translate(6px, -50%);
-    padding: 3px 7px;
-    font: 11px/1.4 var(--font-mono);
-    color: #ff7eb6;
-    background: rgba(10, 10, 10, 0.92);
-    border: 1px solid #c2457f;
-    white-space: nowrap;
-    text-shadow: none;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    font: 16px var(--font-mono);
+    letter-spacing: 1px;
+    fill: #ff7db5;
+    stroke: #0a0a0a;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke;
     opacity: 0;
+    transform: translateY(6px);
     pointer-events: none;
-    transition: opacity 0.15s ease, transform 0.15s ease;
+    transition: opacity 0.12s ease, transform 0.12s ease;
   }
-  .brain-btn:hover .brain-tip, .brain-btn:focus-visible .brain-tip { opacity: 1; transform: translate(0, -50%); }
+  .brain-btn:hover .brain-tip, .brain-btn:focus-visible .brain-tip { opacity: 1; transform: none; }
 
   @keyframes brain-in { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 
