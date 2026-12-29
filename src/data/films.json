@@ -1,4 +1,5 @@
 [
+  {"title": "Coyote vs. Acme", "year": 2026, "rating": 3.0, "date": "2026-12-29", "slug": "coyote-vs-acme", "entry": 1664802380, "genre": "Animation"},
   {"title": "The Lego Batman Movie", "year": 2017, "rating": 3.5, "date": "2026-12-29", "slug": "the-lego-batman-movie", "genre": "Comedy"},
   {"title": "Klaus", "year": 2019, "rating": 4.0, "date": "2026-12-29", "slug": "klaus", "genre": "Animation"},
   {"title": "The Croods: A New Age", "year": 2020, "rating": 3.0, "date": "2026-12-29", "slug": "the-croods-a-new-age", "genre": "Family"},
