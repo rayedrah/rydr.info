@@ -1,1 +1,10 @@
-[]
+[
+  {"title": "Ar-Raheeq Al-Makhtum (The Sealed Nectar): Biography of the Prophet", "by": "Safiur Rahman Mubarakpuri", "rating": null, "status": "reading", "slug": "ar-raheeq-al-makhtum-the-sealed-nectar-biography-of-the-prophet"},
+  {"title": "Astrophysics & the Holy Quran", "by": "Abdul Rashid Khan", "rating": 4.0, "status": "read", "slug": "astrophysics-and-the-holy-quran"},
+  {"title": "The Speed Reading Book", "by": "Tony Buzan", "rating": 3.0, "status": "read", "slug": "the-speed-reading-book"},
+  {"title": "The Qur'an", "by": "", "rating": 5.0, "status": "read", "slug": "the-quran-632"},
+  {"title": "Black Holes The Reith Lectures", "by": "Stephen Hawking", "rating": 4.0, "status": "read", "slug": "black-holes-the-reith-lectures"},
+  {"title": "Dark Matter", "by": "Blake Crouch", "rating": 4.5, "status": "read", "slug": "dark-matter"},
+  {"title": "The Alchemist", "by": "Paulo Coelho", "rating": 4.0, "status": "read", "slug": "the-alchemist"},
+  {"title": "Red Rising", "by": "Pierce Brown", "rating": 4.0, "status": "read", "slug": "red-rising"}
+]
