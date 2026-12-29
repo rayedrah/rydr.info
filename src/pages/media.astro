@@ -8,6 +8,7 @@ import { FILMS, BOOKS, FILM_GROUPS, BOOK_GROUPS } from '../data/media.js';
     <h1 data-tglitch>Media</h1>
     <p class="sub">Books and Movies !! Fun Stuffs !!</p>
   </div>
-  <MediaList title="Films" items={FILMS} groups={FILM_GROUPS} verb="watched" />
-  {BOOKS.length > 0 && <MediaList title="Books" items={BOOKS} groups={BOOK_GROUPS} verb="read" />}
+  {BOOKS.length > 0 && <MediaList title="Books" items={BOOKS} groups={BOOK_GROUPS} verb="read" first={4} />}
+  <MediaList title="Films" items={FILMS} groups={FILM_GROUPS} verb="watched" first={3} />
+  <noscript><style is:inline>.media .extra { display: block !important; } .media .more { display: none; }</style></noscript>
 </Base>

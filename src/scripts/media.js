@@ -168,8 +168,23 @@ function initList(list) {
   const reset = () => { close(); if (!phone.matches) show(rows[0], false); };
   phone.addEventListener('change', reset);
   reset();
+  // LESS hid the picked title: back to the first one
+  return () => { if (cur && !cur.offsetParent) reset(); };
 }
 
 export function initMedia() {
-  document.querySelectorAll('[data-media]').forEach(initList);
+  document.querySelectorAll('.media').forEach((list) => {
+    const tidy = list.matches('[data-media]') ? initList(list) : null;
+    const more = list.querySelector('.more');
+    more?.addEventListener('click', () => {
+      const top = more.getBoundingClientRect().top;
+      const open = list.classList.toggle('open');
+      more.textContent = open ? 'Less' : 'More';
+      more.setAttribute('aria-expanded', open);
+      if (open) return;
+      tidy?.();
+      // the list above the button got shorter: keep the button where it was on screen
+      window.scrollBy({ top: more.getBoundingClientRect().top - top, behavior: 'instant' });
+    });
+  });
 }

@@ -671,6 +671,11 @@ button.txt.plain { background: none; border: 0; padding: 0; margin: 0; font: inh
 .group + .group { margin-top: 1.5rem; }
 .group h3 { font-family: var(--font-mono); font-weight: 400; font-size: 13px; line-height: 24px; text-transform: uppercase; color: var(--muted); }
 .group h3.hot { color: var(--accent); }
+.media:not(.open) .extra { display: none; }
+.more { background: none; border: 0; margin-top: 1rem; padding: 0.4rem 0; cursor: pointer; font-family: var(--font-mono); font-size: 13px; line-height: 24px; text-transform: uppercase; color: var(--accent); }
+.more::before { content: '+'; display: inline-block; width: 1.1em; text-align: left; }
+.more[aria-expanded='true']::before { content: '−'; }
+.more:hover { color: var(--text); }
 .mi:hover { opacity: 1; }
 .mv-link, .mv-link:hover { display: block; opacity: 1; }
 .mi:hover .name, .mi.on .name { color: #fff; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -685,5 +690,5 @@ button.txt.plain { background: none; border: 0; padding: 0; margin: 0; font: inh
 @media (max-width: 768px) {
   .media .label .mv { display: none; }
   .media .body .mv { position: static; margin: 0.4rem 0 1.1rem; }
-  .mi { min-height: 44px; }
+  .mi, .more { min-height: 44px; }
 }

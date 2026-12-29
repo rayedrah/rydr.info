@@ -1,11 +1,13 @@
 ---
 // One media section. Titles link to Letterboxd or Hardcover, and the picture of the picked
 // title sits in the left column (scripts/media.js; on phones it opens under its row).
-// Items without `art` are plain rows.
+// Items without `art` are plain rows. Only the first `first` rows show until MORE is pressed.
 import Stars from './Stars.astro';
 import { when } from '../data/media.js';
-const { title, items, groups, verb } = Astro.props;
+const { title, items, groups, verb, first } = Astro.props;
 const art = items.every((m) => m.art);
+let n = 0;
+const shown = groups.map((g) => ({ ...g, extra: n >= first, items: g.items.map((m) => ({ ...m, extra: n++ >= first })) }));
 ---
 <section class="row media" data-media={art}>
   <div class="label">
@@ -19,15 +21,15 @@ const art = items.every((m) => m.art);
     )}
   </div>
   <div class="body">
-    {groups.map((g) => (
-      <div class="group">
+    {shown.map((g) => (
+      <div class:list={['group', { extra: g.extra }]}>
         <h3 class={['Recents', 'reading'].includes(g.name) ? 'hot' : undefined}>{g.name}</h3>
         <ul class="list">
           {g.items.map((m) => {
             const Row = art ? 'a' : 'div';
             const props = art ? { href: m.url, target: '_blank', rel: 'noopener', 'data-art': m.art, 'data-clear': m.clear, 'data-note': g.undated ? '' : m.status ?? `${verb} ${when(m.date)}` } : {};
             return (
-              <li>
+              <li class={m.extra ? 'extra' : undefined}>
                 <Row class:list={['item', { mi: art }]} {...props}>
                   <span class="name">{m.title}</span>
                   {m.by && <span class="mi-by">{m.by}</span>}
@@ -40,5 +42,6 @@ const art = items.every((m) => m.art);
         </ul>
       </div>
     ))}
+    {n > first && <button class="more" type="button" aria-expanded="false">More</button>}
   </div>
 </section>
