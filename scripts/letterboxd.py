@@ -2,13 +2,15 @@
 """Copy the Letterboxd diary into the site.
 
 Reads the public feed, writes src/data/films.json (newest first) and one ANSI
-poster per film, public/media/<slug>.bin. Run daily by .github/workflows/films.yml,
-or by hand: python3 scripts/letterboxd.py   (needs Pillow and numpy)
+poster per film, public/media/<slug>.bin. The feed only holds the latest diary
+entries (10 in December 2026), so films that have left it stay on the site.
+Run daily by .github/workflows/films.yml, or by hand:
+python3 scripts/letterboxd.py   (needs Pillow and numpy)
 
 A poster is 54 x 39 characters, 2 bytes each: block glyph, then
 foreground << 4 | background in the 16 VGA colours. src/scripts/media.js draws it.
 """
-import html, io, json, re, sys, urllib.request
+import html, io, json, re, sys, time, urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -19,7 +21,6 @@ USER = 'the3kuls'
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'src/data/films.json'
 ART = ROOT / 'public/media'
-FEED_LIMIT = 50          # the feed holds the 50 latest diary entries
 C, R = 54, 39
 
 VGA = np.array([[0, 0, 0], [0, 0, 170], [0, 170, 0], [0, 170, 170], [170, 0, 0], [170, 0, 170], [170, 85, 0], [170, 170, 170],
@@ -49,14 +50,35 @@ def read_feed(xml):
         date = tag('letterboxd:watchedDate')
         if not slug or not re.fullmatch(r'\d{4}-\d\d-\d\d', date):
             continue
+        entry = re.search(r'<guid[^>]*>letterboxd-[a-z]+-(\d+)</guid>', item)
         rating, year = tag('letterboxd:memberRating'), tag('letterboxd:filmYear')
         poster = re.search(r'<img src="(https://[^"]+)"', html.unescape(item))
         film = {'title': tag('letterboxd:filmTitle'), 'year': int(year) if year.isdigit() else None,
-                'rating': float(rating) if rating else None, 'date': date, 'slug': slug[1]}
+                'rating': float(rating) if rating else None, 'date': date, 'slug': slug[1], 'entry': int(entry[1]) if entry else None}
         old = films.get(slug[1])
         if not old or date > old['date']:      # rewatched: keep the latest viewing
             films[slug[1]] = {**film, 'poster': poster[1] if poster else ''}
-    return films, len(items)
+    return films
+
+
+def main_genre(slug):
+    """The first genre on the film's page: Letterboxd lists the main one first."""
+    page = get(f'https://letterboxd.com/film/{slug}/', 5_000_000).decode()
+    m = re.search(r'"genre":(\[[^\]]*\])', page)
+    return (json.loads(m[1]) or [None])[0] if m else None
+
+
+def add_genres(films):
+    """Looked up once per film. If Letterboxd doesn't answer, the next run tries again."""
+    for film in films.values():
+        if film.get('genre'):
+            continue
+        try:
+            film['genre'] = main_genre(film['slug'])
+        except (OSError, ValueError) as e:
+            print(f"No genre for {film['slug']} yet: {e}")
+            return
+        time.sleep(1)
 
 
 def ansi(image):
@@ -91,13 +113,16 @@ def test_card():
 def main():
     source = sys.argv[1] if len(sys.argv) > 1 else None      # a saved feed, for testing
     xml = Path(source).read_text() if source else get(f'https://letterboxd.com/{USER}/rss/', 5_000_000).decode()
-    feed, count = read_feed(xml)
+    feed = read_feed(xml)
     if not feed:
         sys.exit('No films in the feed, so nothing was changed.')     # an outage must not empty the page
 
     saved = {f['slug']: f for f in json.loads(DATA.read_text())} if DATA.exists() else {}
-    # a full feed only shows the latest entries, so keep older films; a shorter one is the whole diary
-    films = dict(saved) if count >= FEED_LIMIT else {}
+    # A film missing from the feed is usually just older than what the feed shows, so it stays. Diary
+    # entries are numbered in the order they were added: one that is newer than the oldest entry in
+    # the feed, yet not in it, was deleted from the diary.
+    oldest = min((f['entry'] for f in feed.values() if f['entry']), default=float('inf'))
+    films = {slug: f for slug, f in saved.items() if slug in feed or (f.get('entry') or 0) <= oldest}
     ART.mkdir(parents=True, exist_ok=True)
     for slug, film in feed.items():
         poster = film.pop('poster')
@@ -107,7 +132,11 @@ def main():
                 path.write_bytes(ansi(Image.open(io.BytesIO(get(poster, 10_000_000)))))
             else:
                 path.write_bytes(test_card())
-        films[slug] = film
+        old = saved.get(slug)
+        if old and (old.get('entry') or oldest) < oldest and old['date'] > film['date']:
+            continue                          # the latest viewing has left the feed, an earlier one hasn't
+        films[slug] = {**film, 'genre': old.get('genre') if old else None}
+    add_genres(films)
 
     # newest first; films watched on the same day keep the feed's order
     order = {slug: i for i, slug in enumerate(feed)}

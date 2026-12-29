@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import MediaList from '../components/MediaList.astro';
-import { FILMS, BOOKS } from '../data/media.js';
+import { FILMS, BOOKS, FILM_GROUPS, BOOK_GROUPS } from '../data/media.js';
 ---
 <Base title="Media | Rayed Rahman" active="media" description={`Films ${BOOKS.length ? 'and books Rayed Rahman has watched and read' : 'Rayed Rahman has watched'}, with ratings.`}>
   <div class="group-head media-head">
     <h1 data-tglitch>Media</h1>
     <p class="sub">Books and Movies !! Fun Stuffs !!</p>
   </div>
-  <MediaList title="Films" items={FILMS} verb="watched" />
-  {BOOKS.length > 0 && <MediaList title="Books" items={BOOKS} verb="read" />}
+  <MediaList title="Films" items={FILMS} groups={FILM_GROUPS} verb="watched" />
+  {BOOKS.length > 0 && <MediaList title="Books" items={BOOKS} groups={BOOK_GROUPS} verb="read" />}
 </Base>

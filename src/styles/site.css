@@ -668,8 +668,9 @@ button.txt.plain { background: none; border: 0; padding: 0; margin: 0; font: inh
 .media-head { padding-top: 1.25rem; }   /* starts level with the other pages' first row */
 .media > .label { align-self: stretch; }
 .media .item, .media-latest .item { justify-content: flex-start; }
-.month + .month { margin-top: 1.5rem; }
-.month h3 { font-family: var(--font-mono); font-weight: 400; font-size: 13px; line-height: 24px; text-transform: uppercase; color: var(--muted); }
+.group + .group { margin-top: 1.5rem; }
+.group h3 { font-family: var(--font-mono); font-weight: 400; font-size: 13px; line-height: 24px; text-transform: uppercase; color: var(--muted); }
+.group h3.hot { color: var(--accent); }
 .mi:hover { opacity: 1; }
 .mv-link, .mv-link:hover { display: block; opacity: 1; }
 .mi:hover .name, .mi.on .name { color: #fff; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }

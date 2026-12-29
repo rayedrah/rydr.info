@@ -3,16 +3,9 @@
 // title sits in the left column (scripts/media.js; on phones it opens under its row).
 // Items without `art` are plain rows.
 import Stars from './Stars.astro';
-import { when, monthOf } from '../data/media.js';
-const { title, items, verb } = Astro.props;
+import { when } from '../data/media.js';
+const { title, items, groups, verb } = Astro.props;
 const art = items.every((m) => m.art);
-// films are grouped by the month they were watched, books by status; the items arrive in order
-const months = [];
-for (const m of items) {
-  const key = m.status ?? m.date.slice(0, 7);
-  if (months.at(-1)?.key !== key) months.push({ key, name: m.status ?? monthOf(m.date), items: [] });
-  months.at(-1).items.push(m);
-}
 ---
 <section class="row media" data-media={art}>
   <div class="label">
@@ -26,13 +19,13 @@ for (const m of items) {
     )}
   </div>
   <div class="body">
-    {months.map((g) => (
-      <div class="month">
-        <h3>{g.name}</h3>
+    {groups.map((g) => (
+      <div class="group">
+        <h3 class={['Recents', 'reading'].includes(g.name) ? 'hot' : undefined}>{g.name}</h3>
         <ul class="list">
           {g.items.map((m) => {
             const Row = art ? 'a' : 'div';
-            const props = art ? { href: m.url, target: '_blank', rel: 'noopener', 'data-art': m.art, 'data-clear': m.clear, 'data-note': m.status ?? `${verb} ${when(m.date)}` } : {};
+            const props = art ? { href: m.url, target: '_blank', rel: 'noopener', 'data-art': m.art, 'data-clear': m.clear, 'data-note': g.undated ? '' : m.status ?? `${verb} ${when(m.date)}` } : {};
             return (
               <li>
                 <Row class:list={['item', { mi: art }]} {...props}>
