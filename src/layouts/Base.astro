@@ -21,7 +21,17 @@ const {
 } = Astro.props;
 
 // link previews (LinkedIn, WhatsApp, iMessage...) and search engines use the public URL
-const canonical = new URL(Astro.url.pathname, 'https://rydr.info').href;
+// the home page is "/", the same address the sitemap lists
+const canonical = new URL(Astro.url.pathname.replace(/\/index\.html$/, '/'), 'https://rydr.info').href;
+
+// the site name search engines show above the link (read from the home page)
+const siteName = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'rydr',
+  alternateName: 'rydr.info',
+  url: 'https://rydr.info/',
+});
 
 const nav = [
   { key: 'about', href: 'about.html', label: 'about' },
@@ -41,7 +51,7 @@ const nav = [
   <meta name="theme-color" content="#0a0a0a" />
   <link rel="canonical" href={canonical} />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="rydr.info" />
+  <meta property="og:site_name" content="rydr" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
@@ -57,6 +67,7 @@ const nav = [
   <link rel="icon" type="image/x-icon" href="/icon/favicon-v2.ico" />
   <link rel="preload" href="/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <title>{title}</title>
+  {active === 'home' && <script is:inline type="application/ld+json" set:html={siteName} />}
 </head>
 <body class={bodyClass}>
   <header class="site-header">
